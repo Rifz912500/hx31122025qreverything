@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HORSE__X__ | MOBILE RESPONSIVE</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap');
+
+        :root { --neon-pink: #FF00CC; --neon-blue: #00EAFF; --bg-deep: #050010; }
+        body { background-color: var(--bg-deep); font-family: 'Rajdhani', sans-serif; color: white; overflow-x: hidden; background-image: linear-gradient(rgba(5,0,16,0.95), rgba(5,0,16,0.95)), url('https://grainy-gradients.vercel.app/noise.svg'); }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+
+        /* QR MODAL STYLES */
+        #qrModal { background: rgba(0,0,0,0.95); backdrop-filter: blur(10px); }
+        .qr-card { background: #fff; padding: 15px; border-radius: 15px; text-align: center; border: 3px solid var(--neon-pink); box-shadow: 0 0 30px var(--neon-pink); position: relative; }
+        .qr-logo-overlay { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -60%); width: 40px; height: 40px; background: white; border-radius: 50%; padding: 4px; }
+
+        /* GIANT X BACKGROUND */
+        .giant-x-container { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 0; overflow: hidden; }
+        .giant-x { font-size: 130vh; font-weight: 900; font-family: 'Orbitron', sans-serif; color: transparent; -webkit-text-stroke: 3px rgba(255, 0, 204, 0.1); background: linear-gradient(180deg, rgba(255,0,204,0), rgba(0,234,255,0.15), rgba(255,0,204,0)); -webkit-background-clip: text; background-clip: text; animation: spinX 60s linear infinite; }
+        @keyframes spinX { 0% { transform: rotate(0deg) scale(1); } 100% { transform: rotate(360deg) scale(1); } }
+
+        /* ANIMATIONS */
+        .motion-up { opacity: 0; transform: translateY(30px); animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        .motion-pop { opacity: 0; transform: scale(0.5); animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        .motion-flip { opacity: 0; transform: perspective(400px) rotateX(90deg); animation: flipIn 0.6s ease-out forwards; }
+        .delay-100 { animation-delay: 0.1s; } .delay-200 { animation-delay: 0.2s; } .delay-300 { animation-delay: 0.3s; }
+        .delay-400 { animation-delay: 0.4s; } .delay-500 { animation-delay: 0.5s; } .delay-600 { animation-delay: 0.6s; }
+        .delay-700 { animation-delay: 0.7s; } .delay-800 { animation-delay: 0.8s; }
+        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { to { opacity: 1; transform: scale(1); } }
+        @keyframes flipIn { to { opacity: 1; transform: perspective(400px) rotateX(0deg); } }
+
+        /* GLASS & AVATAR */
+        .glass-panel { background: rgba(20, 10, 30, 0.8); backdrop-filter: blur(20px); border: 1px solid rgba(255, 0, 204, 0.25); box-shadow: 0 0 30px rgba(255, 0, 204, 0.05); }
+        .card-hover:hover { border-color: var(--neon-pink); transform: translateY(-5px); box-shadow: 0 0 30px rgba(255, 0, 204, 0.2); }
+        
+        .avatar-container { position: relative; width: 160px; height: 160px; border-radius: 50%; border: 3px solid var(--neon-pink); background: #000; overflow: hidden; box-shadow: inset 0 0 30px rgba(255,0,204,0.5), 0 0 40px rgba(255, 0, 204, 0.3); margin: 0 auto; }
+        /* Desktop size adjustment */
+        @media (min-width: 1024px) { .avatar-container { width: 220px; height: 220px; } }
+        
+        .smart-face-crop { width: 100%; height: 100%; object-fit: cover; transform: scale(1.1); }
+        .hologram-overlay { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 234, 255, 0.1) 3px); pointer-events: none; z-index: 30; border-radius: 50%; }
+        .ticker-bar { height: 100%; background: var(--neon-pink); animation: tickerSlide 2s linear infinite; }
+        @keyframes tickerSlide { 0% { width: 0%; } 100% { width: 100%; } }
+
+        /* RESPONSIVE MODAL */
+        .presentation-mode .hide-on-pres { display: none !important; }
+        .presentation-mode #scorecard { margin: auto; transform: scale(1.02); transition: transform 0.5s; }
+        .presentation-mode { background: black; }
+        #stopSlideshowBtn { position: fixed; top: 15px; right: 15px; background: rgba(255, 0, 0, 0.9); color: white; padding: 8px 15px; border-radius: 30px; font-weight: bold; z-index: 9999; cursor: pointer; display: none; border: 2px solid white; font-size: 12px; }
+
+        ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: #000; } ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        #toast { visibility: hidden; min-width: 200px; background: #333; color: #fff; text-align: center; border-radius: 8px; padding: 12px; position: fixed; z-index: 9999; left: 50%; bottom: 30px; transform: translateX(-50%); border: 1px solid var(--neon-pink); font-size: 14px; }
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} } @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+    </style>
+</head>
+<body>
+
+    <nav class="sticky top-0 z-50 glass-panel border-b border-pink-500/30 h-16 md:h-20 flex items-center px-4 md:px-6 justify-between">
+        <div class="flex items-center gap-2 md:gap-3">
+            <div class="w-8 h-8 md:w-10 md:h-10 bg-black border border-[#FF00CC] rounded-lg flex items-center justify-center shadow-[0_0_15px_#FF00CC]">
+                <i class="fa-solid fa-horse-head text-lg md:text-xl text-[#FF00CC]"></i>
+            </div>
+            <div>
+                <h1 class="text-lg md:text-2xl font-black tracking-tighter font-orbitron text-white">
+                    HORSE__X__<span class="text-[#FF00CC]">LOGISTICS</span>
+                </h1>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-2 md:gap-3">
+            <button onclick="startSlideshow()" class="bg-[#00EAFF] text-black px-3 py-1.5 md:px-4 md:py-2 rounded-full hover:bg-white transition text-[10px] md:text-xs font-black font-orbitron shadow-[0_0_15px_#00EAFF] flex items-center gap-2">
+                <i class="fa-solid fa-play"></i> <span class="hidden md:inline">MOVIE MODE</span>
+            </button>
+            <div class="relative group">
+                <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-pink-500 text-xs"></i>
+                <input type="text" id="searchInput" placeholder="SEARCH..." 
+                    class="bg-black/50 border border-pink-500/50 rounded-full pl-8 pr-3 py-1.5 md:py-2 w-28 md:w-32 text-xs text-white focus:outline-none focus:border-[#FF00CC] transition-all font-bold">
+            </div>
+        </div>
+    </nav>
+
+    <main class="relative z-10 max-w-[1600px] mx-auto p-4 md:p-6" id="mainGrid">
+        <div class="flex justify-between items-end mb-6 border-b border-pink-500/20 pb-2">
+            <h2 class="text-lg md:text-xl font-bold text-pink-500 font-orbitron">31 DEC 2025</h2>
+            <div class="text-[10px] font-mono text-purple-400">41 RIDERS • LIVE</div>
+        </div>
+        <div id="ridersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+    </main>
+
+    <div id="stopSlideshowBtn" onclick="stopSlideshow()">
+        <i class="fa-solid fa-stop"></i> EXIT
+    </div>
+
+    <div id="qrModal" class="fixed inset-0 z-[200] hidden flex items-center justify-center p-4">
+        <div class="relative bg-black border-2 border-[#00EAFF] p-6 rounded-3xl max-w-xs w-full text-center shadow-[0_0_50px_#00EAFF]">
+            <button onclick="closeQrModal()" class="absolute top-3 right-3 text-white hover:text-red-500"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <h3 class="text-xl font-black font-orbitron text-white mb-1">RIDER LINK</h3>
+            <p class="text-[#00EAFF] text-[10px] font-mono mb-4 tracking-widest">SCAN TO VIEW SCORECARD</p>
+            <div id="qrContainer" class="qr-card mx-auto mb-4">
+                <div id="qrcode"></div>
+                <div class="qr-logo-overlay"><i class="fa-solid fa-horse-head text-2xl text-black"></i></div>
+            </div>
+            <h4 id="qrRiderName" class="text-lg font-bold text-white font-orbitron mb-4">RIDER NAME</h4>
+            <div class="flex gap-2 justify-center">
+                <button onclick="copyLink()" class="bg-[#00EAFF] text-black font-bold py-2 px-4 rounded-full text-xs hover:bg-white transition"><i class="fa-solid fa-link"></i> COPY</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal" class="fixed inset-0 z-[100] hidden bg-black/95 flex items-center justify-center backdrop-blur-xl overflow-y-auto py-2 md:py-4 transition-all duration-500">
+        
+        <button onclick="closeModal()" class="hide-on-pres fixed top-3 right-3 md:top-4 md:right-4 text-pink-500 hover:text-white z-[110] bg-black rounded-full p-2">
+            <i class="fa-solid fa-circle-xmark text-3xl md:text-4xl drop-shadow-[0_0_10px_#FF00CC]"></i>
+        </button>
+
+        <div id="scorecard" class="relative w-full max-w-5xl bg-[#050010] rounded-2xl md:rounded-3xl border-2 border-[#FF00CC] shadow-[0_0_80px_rgba(255,0,204,0.2)] overflow-hidden flex flex-col my-auto mx-2 md:mx-4 shrink-0" data-tilt data-tilt-max="3">
+            
+            <div class="giant-x-container"><div class="giant-x">X</div></div>
+            <div class="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10 pointer-events-none z-1"></div>
+            
+            <div class="relative z-10 flex justify-between items-center px-4 py-4 md:px-8 md:py-6 border-b border-pink-500/30 bg-black/60 motion-up">
+                <div class="flex items-center gap-3 md:gap-4">
+                    <div class="h-8 w-1.5 md:h-10 md:w-2 bg-[#FF00CC] shadow-[0_0_15px_#FF00CC]"></div>
+                    <div>
+                        <h2 class="text-xl md:text-3xl font-black font-orbitron text-white italic tracking-tighter">HORSE__X__<span class="text-[#FF00CC]">PERFORMANCE</span></h2>
+                        <p class="text-[#00EAFF] font-mono tracking-[0.2em] md:tracking-[0.4em] text-[8px] md:text-[10px] mt-0.5">OFFICIAL INCENTIVE CARD</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <h3 id="cardCourierId" class="text-[#00EAFF] text-lg md:text-2xl font-bold font-mono tracking-wider">ID: 000000</h3>
+                    <p class="text-pink-500 text-[8px] md:text-[10px] font-bold tracking-[0.1em] md:tracking-[0.2em] uppercase">DATE: 31 DEC 2025</p>
+                </div>
+            </div>
+
+            <div class="relative z-10 flex-1 flex flex-col lg:grid lg:grid-cols-12 gap-6 p-4 md:p-8 items-center lg:items-start">
+                
+                <div class="lg:col-span-4 flex flex-col items-center justify-center w-full">
+                    <div class="avatar-container group cursor-pointer motion-pop delay-100" onclick="document.getElementById('photoInput').click()">
+                        <img id="cardFaceImage" src="" class="smart-face-crop hidden">
+                        <div id="noPhotoPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-pink-700 group-hover:text-pink-500 transition-colors">
+                            <i class="fa-solid fa-camera text-3xl mb-1"></i>
+                            <span class="text-[9px] font-mono">ADD PHOTO</span>
+                        </div>
+                        <div class="hologram-overlay"></div>
+                    </div>
+                    <input type="file" id="photoInput" class="hidden" accept="image/*" onchange="handlePhotoUpload(this)">
+
+                    <div class="mt-4 md:mt-6 text-center w-full motion-up delay-200">
+                        <h1 id="cardName" class="text-2xl md:text-3xl font-black text-white uppercase font-orbitron leading-tight drop-shadow-xl break-words px-2">RIDER NAME</h1>
+                        <div class="mt-2 md:mt-3 flex justify-center">
+                            <div class="bg-black/40 border border-[#00EAFF]/50 px-3 py-1 md:px-4 md:py-1.5 rounded-full flex items-center gap-2">
+                                <div class="w-1.5 h-1.5 md:w-2 md:h-2 bg-[#00EAFF] rounded-full animate-ping"></div>
+                                <span class="text-[#00EAFF] text-[8px] md:text-[10px] font-bold tracking-[0.2em]">VERIFIED</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-8 flex flex-col gap-3 md:gap-5 w-full">
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5">
+                        <div class="glass-panel rounded-xl md:rounded-2xl p-4 md:p-6 relative flex items-center justify-between motion-up delay-300">
+                            <div>
+                                <p class="text-pink-400 text-[9px] md:text-[10px] font-bold uppercase tracking-widest mb-1">Level</p>
+                                <div id="cardGrade" class="text-6xl md:text-8xl font-black italic text-white font-orbitron leading-none">A</div>
+                            </div>
+                            <div class="text-right z-10 flex flex-col justify-center">
+                                <p class="text-gray-400 text-[9px] md:text-[10px] uppercase mb-1">Rank</p>
+                                <p id="cardRank" class="text-2xl md:text-3xl font-bold text-white font-mono">#1</p>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel rounded-xl md:rounded-2xl p-4 md:p-6 relative flex flex-col justify-center overflow-hidden border-pink-500/50 motion-up delay-400">
+                            <div class="flex justify-between items-start mb-1 md:mb-2">
+                                <p class="text-pink-400 text-[9px] md:text-[10px] font-bold uppercase tracking-widest">Incentive Status</p>
+                                <button onclick="togglePrivacy()" class="hide-on-pres text-pink-500 hover:text-white"><i id="eyeIcon" class="fa-solid fa-eye text-base md:text-lg"></i></button>
+                            </div>
+                            <div class="flex items-center gap-3 md:gap-4">
+                                <div id="deductionIconContainer" class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-black/50 flex items-center justify-center border-2 shrink-0">
+                                    <i id="deductionIcon" class="fa-solid fa-check text-xl md:text-2xl"></i>
+                                </div>
+                                <div>
+                                    <h2 id="cardDeduction" class="text-2xl md:text-4xl font-black font-orbitron tracking-tight text-white">0</h2>
+                                    <p id="cardDeductionText" class="text-[8px] md:text-[9px] font-bold uppercase mt-0.5 opacity-80 tracking-widest">STATUS UNKNOWN</p>
+                                </div>
+                            </div>
+                            <div class="absolute bottom-0 left-0 w-full h-1 md:h-1.5 bg-black"><div id="tickerBar" class="ticker-bar"></div></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
+                        <div class="bg-black/40 border border-gray-700 p-2 md:p-3 rounded-lg md:rounded-xl text-center backdrop-blur motion-flip delay-500">
+                            <div class="text-gray-500 text-[8px] md:text-[9px] font-bold uppercase mb-1">On-Time</div>
+                            <div id="statOnTime" class="text-lg md:text-2xl font-black text-[#00EAFF] font-mono">100%</div>
+                        </div>
+                        <div class="bg-black/40 border border-gray-700 p-2 md:p-3 rounded-lg md:rounded-xl text-center backdrop-blur motion-flip delay-600">
+                            <div class="text-gray-500 text-[8px] md:text-[9px] font-bold uppercase mb-1">Completion</div>
+                            <div id="statCompletion" class="text-lg md:text-2xl font-black text-[#9D00FF] font-mono">100%</div>
+                        </div>
+                        <div class="bg-black/40 border border-gray-700 p-2 md:p-3 rounded-lg md:rounded-xl text-center backdrop-blur motion-flip delay-700">
+                            <div class="text-gray-500 text-[8px] md:text-[9px] font-bold uppercase mb-1">Volume</div>
+                            <div id="statVolume" class="text-lg md:text-2xl font-black text-white font-mono">500</div>
+                        </div>
+                        <div class="bg-black/40 border border-gray-700 p-2 md:p-3 rounded-lg md:rounded-xl text-center backdrop-blur motion-flip delay-800">
+                            <div class="text-gray-500 text-[8px] md:text-[9px] font-bold uppercase mb-1">Score</div>
+                            <div id="statScore" class="text-lg md:text-2xl font-black text-[#FF00CC] font-mono">1.0</div>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 bg-gradient-to-r from-pink-900/20 to-purple-900/20 border border-pink-500/30 rounded-xl p-3 md:p-4 flex items-start motion-up delay-600 min-h-[80px] md:min-h-[100px]">
+                        <div class="flex gap-3 md:gap-4 w-full">
+                            <div class="w-8 h-8 md:w-10 md:h-10 bg-[#FF00CC] text-black rounded-lg flex items-center justify-center shrink-0 shadow-[0_0_15px_#FF00CC] mt-1">
+                                <i class="fa-solid fa-calculator text-sm md:text-lg"></i>
+                            </div>
+                            <div class="w-full">
+                                <h4 class="text-[#FF00CC] font-bold font-orbitron text-[10px] md:text-xs mb-1 uppercase tracking-wide">ALGORITHMIC BREAKDOWN</h4>
+                                <div id="aiAnalysisText" class="text-gray-300">Loading...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-[#FF00CC] py-1 md:py-1.5 text-center">
+                <p class="text-black text-[8px] md:text-[10px] font-black tracking-[0.3em] md:tracking-[0.5em] uppercase font-orbitron">OFFICIAL DOCUMENT • HORSE__X__ LOGISTICS</p>
+            </div>
+        </div>
+
+        <div class="hide-on-pres fixed bottom-4 md:bottom-6 flex justify-center gap-3 w-full z-[120]">
+            <button onclick="downloadCard()" class="bg-[#FF00CC] hover:bg-white hover:text-[#FF00CC] text-black font-black py-2 px-6 md:py-3 md:px-8 rounded-full shadow-[0_0_40px_#FF00CC] transition-all flex items-center gap-2 text-xs md:text-sm font-orbitron border-4 border-black">
+                <i class="fa-solid fa-download"></i> SAVE PNG
+            </button>
+            <button onclick="generateQR(currentRider)" class="bg-black border-2 border-[#00EAFF] hover:bg-[#00EAFF] hover:text-black text-[#00EAFF] font-bold py-2 px-6 md:py-3 md:px-8 rounded-full shadow-[0_0_20px_#00EAFF] transition-all flex items-center gap-2 text-xs md:text-sm font-orbitron">
+                <i class="fa-solid fa-qrcode"></i> GET QR
+            </button>
+        </div>
+    </div>
+
+    <div id="toast">Copied!</div>
+
+    <script>
+        // Init 3D Tilt
+        VanillaTilt.init(document.querySelector("#scorecard"), { max: 3, speed: 400, glare: true, "max-glare": 0.2 });
+
+        // --- DATABASE DEC 31 2025 ---
+        const ridersDB = [
+            {id: "1758561951088723", name: "MOHAMMED AL HAMASI", grade: "A", score: 0.9992, rank: 329, volume: 632, onTime: 1.0, completion: 0.9984, deduction: 0},
+            {id: "1764588293257013", name: "HUSSEIN ALAHLSI", grade: "B", score: 0.9946, rank: 1846, volume: 443, onTime: 0.9887, completion: 0.9978, deduction: 500},
+            {id: "1760359980202834", name: "BADR AL SELMI", grade: "A", score: 0.9983, rank: 641, volume: 509, onTime: 0.998, completion: 0.9981, deduction: 0},
+            {id: "1752861845202293", name: "Ohiduzzaman Razzak", grade: "B", score: 0.9967, rank: 1293, volume: 530, onTime: 0.9962, completion: 0.9962, deduction: 500},
+            {id: "1757858285088915", name: "NAIMAT WAHID", grade: "B", score: 0.9971, rank: 1158, volume: 506, onTime: 1.0, completion: 0.9941, deduction: 500},
+            {id: "1757853453257425", name: "OMAIR ANWAR", grade: "B", score: 0.9964, rank: 1372, volume: 461, onTime: 0.9935, completion: 0.9978, deduction: 500},
+            {id: "1757848196206832", name: "MD IMDAUL RANA", grade: "B", score: 0.9977, rank: 880, volume: 611, onTime: 0.9984, completion: 0.9967, deduction: 500},
+            {id: "1757855571237580", name: "MOHAMMED ISLAM", grade: "B", score: 0.9956, rank: 1621, volume: 399, onTime: 0.995, completion: 0.995, deduction: 500},
+            {id: "1766064954060797", name: "Amr Eid", grade: "A", score: 1.000, rank: 115, volume: 244, onTime: 1.0, completion: 1.0, deduction: 0},
+            {id: "1755160035480576", name: "Mohammed Samer", grade: "A", score: 0.9986, rank: 511, volume: 706, onTime: 1.0, completion: 0.9972, deduction: 0},
+            {id: "1741297833088368", name: "Sajid Gazi", grade: "B", score: 0.9948, rank: 1794, volume: 465, onTime: 0.9892, completion: 0.9979, deduction: 500},
+            {id: "1758181318202616", name: "Hudhaifa Nezar", grade: "A", score: 0.9986, rank: 534, volume: 529, onTime: 0.9962, completion: 1.0, deduction: 0},
+            {id: "1752851053257661", name: "Muhammad Usman", grade: "A", score: 0.9986, rank: 529, volume: 613, onTime: 0.9984, completion: 0.9984, deduction: 0},
+            {id: "1757847762257898", name: "Md Miazanur Rahman", grade: "A", score: 0.9981, rank: 738, volume: 585, onTime: 0.9949, completion: 1.0, deduction: 0},
+            {id: "1757851452206433", name: "FAHIMUR RAHMAN", grade: "C", score: 0.9944, rank: 1897, volume: 338, onTime: 0.9852, completion: 1.0, deduction: 1000},
+            {id: "1758132735237084", name: "Abdul Al Noman", grade: "B", score: 0.9972, rank: 1107, volume: 542, onTime: 0.9926, completion: 1.0, deduction: 500},
+            {id: "1765374959202495", name: "JAMIL SARDER", grade: "C", score: 0.9914, rank: 2295, volume: 310, onTime: 0.9774, completion: 1.0, deduction: 1000},
+            {id: "1757849759257578", name: "JIBRAN DIL", grade: "B", score: 0.9954, rank: 1675, volume: 439, onTime: 0.9909, completion: 0.9977, deduction: 500},
+            {id: "1757857510202377", name: "SHEIKH AMIN", grade: "B", score: 0.9951, rank: 1733, volume: 585, onTime: 0.9983, completion: 0.9915, deduction: 500},
+            {id: "1757874237060891", name: "HASSAN AWADALLA", grade: "B", score: 0.9976, rank: 959, volume: 514, onTime: 0.9961, completion: 0.9981, deduction: 500},
+            {id: "1757866077237391", name: "MOHAMED ALAHLASI", grade: "B", score: 0.9969, rank: 1222, volume: 602, onTime: 0.9983, completion: 0.995, deduction: 500},
+            {id: "1759426557480576", name: "ABDULLAH AL HAKIMI", grade: "C", score: 0.9932, rank: 2090, volume: 659, onTime: 0.9879, completion: 0.9955, deduction: 1000},
+            {id: "1764586663480238", name: "Md Rabbi", grade: "A", score: 0.9984, rank: 618, volume: 305, onTime: 1.0, completion: 0.9967, deduction: 0},
+            {id: "1757852028480391", name: "MIZANUR RAHAMAN", grade: "A", score: 1.000, rank: 83, volume: 460, onTime: 1.0, completion: 1.0, deduction: 0},
+            {id: "1758564099480647", name: "YUNES SAEED", grade: "B", score: 0.9975, rank: 976, volume: 614, onTime: 0.9935, completion: 1.0, deduction: 500},
+            {id: "1753010380060444", name: "Md Hamayet", grade: "A", score: 0.9993, rank: 289, volume: 539, onTime: 0.9981, completion: 1.0, deduction: 0},
+            {id: "1756027399088222", name: "Tanveer Nizami", grade: "D", score: 0.9771, rank: 2647, volume: 221, onTime: 0.9457, completion: 0.9955, deduction: 2000},
+            {id: "1752854345237645", name: "Md Shawon", grade: "A", score: 0.9991, rank: 384, volume: 400, onTime: 0.9975, completion: 1.0, deduction: 0},
+            {id: "1752850869206891", name: "Shahid Ali", grade: "B", score: 0.9979, rank: 835, volume: 587, onTime: 0.9966, completion: 0.9983, deduction: 500},
+            {id: "1757850128257866", name: "RIMON MIAH", grade: "A", score: 0.9982, rank: 669, volume: 770, onTime: 0.9987, completion: 0.9974, deduction: 0},
+            {id: "1757853742257822", name: "MEHEDI HIRDOY", grade: "C", score: 0.9944, rank: 1890, volume: 495, onTime: 0.9879, completion: 0.998, deduction: 1000},
+            {id: "1758118599257110", name: "MD SHEKDER", grade: "A", score: 0.9991, rank: 379, volume: 526, onTime: 1.0, completion: 0.9981, deduction: 0},
+            {id: "1758143378206921", name: "Md Gazi", grade: "A", score: 0.9980, rank: 767, volume: 568, onTime: 0.9947, completion: 1.0, deduction: 0},
+            {id: "1752674657060097", name: "Niazur Rahman", grade: "B", score: 0.9964, rank: 1371, volume: 351, onTime: 0.9943, completion: 0.9972, deduction: 500},
+            {id: "1756730543202036", name: "MD ISLAM", grade: "A", score: 0.9991, rank: 381, volume: 519, onTime: 1.0, completion: 0.9981, deduction: 0},
+            {id: "1758133184088563", name: "Azaz Nahid", grade: "A", score: 0.9990, rank: 390, volume: 500, onTime: 1.0, completion: 0.998, deduction: 0},
+            {id: "1741294331237204", name: "Waqar Butt", grade: "B", score: 0.9959, rank: 1554, volume: 550, onTime: 0.9891, completion: 1.0, deduction: 500},
+            {id: "1764763795206482", name: "MD AIL", grade: "B", score: 0.9964, rank: 1381, volume: 419, onTime: 0.9905, completion: 1.0, deduction: 500},
+            {id: "1757864523237321", name: "HELAL QAID", grade: "A", score: 0.9989, rank: 420, volume: 660, onTime: 0.997, completion: 1.0, deduction: 0},
+            {id: "1757873644237827", name: "HASAN MIAH", grade: "C", score: 0.9930, rank: 2103, volume: 486, onTime: 0.9897, completion: 0.9939, deduction: 1000}
+        ];
+
+        let currentRider = null;
+        let isPrivacyOn = false;
+        let slideInterval = null;
+        let slideIndex = 0;
+
+        // AUTO OPEN
+        window.onload = function() {
+            renderRiders();
+            const urlParams = new URLSearchParams(window.location.search);
+            const riderId = urlParams.get('id');
+            if(riderId) {
+                const found = ridersDB.find(r => r.id === riderId);
+                if(found) setTimeout(() => openCard(found), 500);
+            }
+        };
+
+        function renderRiders(filter = "") {
+            const grid = document.getElementById('ridersGrid');
+            grid.innerHTML = "";
+            const filtered = ridersDB.filter(r => r.name.toLowerCase().includes(filter.toLowerCase()) || r.id.includes(filter));
+            filtered.forEach(r => {
+                const colorClass = r.grade === 'A' ? 'text-green-400' : (r.grade === 'B' ? 'text-yellow-400' : 'text-red-500');
+                // LOGIC: Check LocalStorage OR photos folder by Name
+                const localPhoto = localStorage.getItem(`rider_photo_${r.id}`);
+                const folderPhoto = `photos/${r.name}.jpg`;
+                const photoSrc = localPhoto ? localPhoto : folderPhoto;
+
+                const card = document.createElement('div');
+                card.className = "glass-panel card-hover p-4 rounded-2xl cursor-pointer flex items-center gap-4 transition-all h-full";
+                card.onclick = () => openCard(r);
+                card.innerHTML = `
+                    <div class="w-16 h-16 rounded-full bg-black border border-pink-500/50 flex items-center justify-center overflow-hidden shrink-0 relative">
+                        <img src="${photoSrc}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                        <div class="absolute inset-0 flex items-center justify-center bg-gray-900 text-gray-700 hidden"><i class="fa-solid fa-user text-2xl"></i></div>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="font-bold text-white font-orbitron text-lg leading-tight break-words">${r.name}</h3>
+                        <p class="text-xs text-pink-400 font-mono">${r.id}</p>
+                        <div class="flex gap-2 mt-1"><span class="text-xs font-black bg-black px-2 py-0.5 rounded ${colorClass}">GRADE ${r.grade}</span></div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openCard(rider) {
+            currentRider = rider;
+            const modal = document.getElementById('modal');
+            modal.classList.remove('hidden');
+            
+            document.getElementById('cardName').innerText = rider.name;
+            document.getElementById('cardCourierId').innerText = `ID: ${rider.id}`;
+            document.getElementById('cardGrade').innerText = rider.grade;
+            document.getElementById('cardRank').innerText = `#${rider.rank}`;
+            document.getElementById('statOnTime').innerText = (rider.onTime * 100).toFixed(1) + "%";
+            document.getElementById('statCompletion').innerText = (rider.completion * 100).toFixed(1) + "%";
+            document.getElementById('statVolume').innerText = rider.volume;
+            document.getElementById('statScore').innerText = rider.score.toFixed(4);
+
+            let mainColor = '#00FFC2'; 
+            if(rider.grade === 'B') mainColor = '#FFD700';
+            if(rider.grade === 'C') mainColor = '#FF2A6D';
+            if(rider.grade === 'D') mainColor = '#FF0000';
+
+            const gradeEl = document.getElementById('cardGrade');
+            gradeEl.className = `text-6xl md:text-8xl font-black italic font-orbitron leading-none drop-shadow-[0_0_20px_${mainColor}]`;
+            gradeEl.style.color = mainColor;
+
+            const deductVal = document.getElementById('cardDeduction');
+            const deductTxt = document.getElementById('cardDeductionText');
+            deductVal.style.color = mainColor;
+            document.getElementById('deductionIcon').style.color = mainColor;
+            document.getElementById('deductionIconContainer').style.borderColor = mainColor;
+            document.getElementById('tickerBar').style.backgroundColor = mainColor;
+
+            // RESPONSIVE TEXT FIT
+            if(rider.grade === 'A') { 
+                deductVal.innerText = "NO DEDUCTION"; 
+                deductVal.className = "text-xl md:text-3xl font-black font-orbitron tracking-tighter break-words leading-tight";
+                deductTxt.innerText = "FULL REWARD ACHIEVED";
+                triggerConfetti();
+            } else { 
+                deductVal.innerText = rider.grade === 'B' ? "-500 SAR" : (rider.grade === 'D' ? "-2000 SAR" : "-1000 SAR"); 
+                deductVal.className = "text-3xl md:text-5xl font-black font-orbitron tracking-tight";
+                deductTxt.innerText = rider.grade === 'B' ? "STANDARD DEDUCTION" : "CRITICAL PENALTY"; 
+            }
+
+            const eyeIcon = document.getElementById('eyeIcon');
+            if(modal.classList.contains('presentation-mode')) {
+                deductVal.innerText = "****"; deductVal.classList.add('blur-md'); eyeIcon.className = "fa-solid fa-eye-slash text-lg";
+            } else {
+                if(isPrivacyOn) { deductVal.innerText = "****"; deductVal.classList.add('blur-md'); eyeIcon.className = "fa-solid fa-eye-slash text-lg"; }
+                else { deductVal.classList.remove('blur-md'); eyeIcon.className = "fa-solid fa-eye text-lg"; }
+            }
+
+            // PHOTO LOGIC (Folder by Name)
+            const localPhoto = localStorage.getItem(`rider_photo_${rider.id}`);
+            const folderPhoto = `photos/${rider.name}.jpg`;
+            const imgEl = document.getElementById('cardFaceImage');
+            const ph = document.getElementById('noPhotoPlaceholder');
+            
+            // Try loading logic
+            imgEl.src = localPhoto ? localPhoto : folderPhoto;
+            imgEl.onload = () => { imgEl.classList.remove('hidden'); ph.classList.add('hidden'); };
+            imgEl.onerror = () => { imgEl.classList.add('hidden'); ph.classList.remove('hidden'); };
+
+            generateAnalysisText(rider, mainColor);
+
+            const scorecard = document.getElementById('scorecard');
+            scorecard.classList.remove('motion-up');
+            void scorecard.offsetWidth;
+            scorecard.classList.add('motion-up');
+            VanillaTilt.init(scorecard, { max: 5, speed: 400, glare: true, "max-glare": 0.2 });
+        }
+
+        // CONFETTI
+        function triggerConfetti() {
+            var count = 200; var defaults = { origin: { y: 0.7 } };
+            function fire(particleRatio, opts) { confetti(Object.assign({}, defaults, opts, { particleCount: Math.floor(count * particleRatio) })); }
+            fire(0.25, { spread: 26, startVelocity: 55, colors: ['#00FFC2', '#FFD700'] });
+            fire(0.2, { spread: 60 });
+        }
+
+        function generateQR(rider) {
+            document.getElementById('qrModal').classList.remove('hidden');
+            document.getElementById('qrcode').innerHTML = "";
+            document.getElementById('qrRiderName').innerText = rider.name;
+            const shareUrl = window.location.href.split('?')[0] + "?id=" + rider.id;
+            new QRCode(document.getElementById("qrcode"), { text: shareUrl, width: 200, height: 200, colorDark : "#000000", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.H });
+        }
+        function closeQrModal() { document.getElementById('qrModal').classList.add('hidden'); }
+        function copyLink() { const shareUrl = window.location.href.split('?')[0] + "?id=" + currentRider.id; navigator.clipboard.writeText(shareUrl).then(() => showToast("Link Copied!")); }
+
+        function startSlideshow() {
+            const modal = document.getElementById('modal');
+            modal.classList.add('presentation-mode');
+            document.getElementById('stopSlideshowBtn').style.display = 'block';
+            slideIndex = 0; openCard(ridersDB[slideIndex]);
+            slideInterval = setInterval(() => { closeModal(); setTimeout(() => { slideIndex++; if(slideIndex >= ridersDB.length) slideIndex = 0; openCard(ridersDB[slideIndex]); }, 500); }, 6000); 
+        }
+        function stopSlideshow() { clearInterval(slideInterval); document.getElementById('modal').classList.remove('presentation-mode'); document.getElementById('stopSlideshowBtn').style.display = 'none'; closeModal(); }
+
+        function generateAnalysisText(rider, color) { document.getElementById('aiAnalysisText').innerHTML = `<div class="flex flex-col gap-1 text-[8px] md:text-[10px] font-mono"><div style="color:${color}">FORMULA BREAKDOWN:</div><div class="text-white tracking-wider">(${rider.onTime} × 38%) + (${rider.completion} × 50%) + (0.12)</div><div class="text-gray-400 mt-1 border-t border-gray-700 pt-1">= <span style="color:${color}" class="font-bold text-xs md:text-sm">${rider.score.toFixed(4)}</span> TOTAL</div><div class="mt-1 text-gray-500 italic">${rider.grade === 'A' ? "Excellent." : "Improve stats."}</div></div>`; }
+        
+        function handlePhotoUpload(input) { if (input.files && input.files[0]) { const reader = new FileReader(); reader.onload = function(e) { const img = new Image(); img.src = e.target.result; img.onload = function() { const canvas = document.createElement('canvas'); const MAX = 300; const scale = MAX/img.width; canvas.width = MAX; canvas.height = img.height*scale; canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height); localStorage.setItem(`rider_photo_${currentRider.id}`, canvas.toDataURL('image/jpeg', 0.6)); openCard(currentRider); } }; reader.readAsDataURL(input.files[0]); } }
+        function togglePrivacy() { isPrivacyOn = !isPrivacyOn; if(!document.getElementById('modal').classList.contains('hidden')) { openCard(currentRider); } }
+        function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+        function clearCache() { if(confirm("Clear data?")) { localStorage.clear(); location.reload(); } }
+        function showToast(msg) { const x = document.getElementById("toast"); x.innerText = msg; x.className = "show"; setTimeout(()=>x.className="",3000); }
+        function downloadCard() { const card = document.getElementById('scorecard'); card.classList.remove('motion-up'); if(card.vanillaTilt) card.vanillaTilt.destroy(); html2canvas(card, { scale: 3, backgroundColor: "#050010", useCORS: true }).then(canvas => { const link = document.createElement('a'); link.download = `HORSE_X_${currentRider.grade}_${currentRider.name}.png`; link.href = canvas.toDataURL("image/png"); link.click(); card.classList.add('motion-up'); VanillaTilt.init(card, { max: 3, speed: 400, glare: true, "max-glare": 0.2 }); }); }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => renderRiders(e.target.value));
+        renderRiders();
+    </script>
+</body>
+</html>
